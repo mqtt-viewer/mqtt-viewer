@@ -72,6 +72,13 @@
       "type": "boolean",
       "required": false,
       "description": "False while the connection's tab is in the background; pauses the Sparkplug tree until the tab shows again."
+    },
+    {
+      "name": "onPublishToTopic",
+      "type": "function",
+      "required": false,
+      "default": "undefined",
+      "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
     }
   ],
   "tokens": [

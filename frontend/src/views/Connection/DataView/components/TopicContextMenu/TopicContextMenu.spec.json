@@ -89,6 +89,13 @@
       "required": false,
       "default": "undefined",
       "description": "Opens the topic's ancestors in the topic tree and scrolls to it. Passed only for a right-click in the pinned block; the \"Show in tree\" item is not rendered without it, so the graph, the pop-out and the selected-topic panel never show it."
+    },
+    {
+      "name": "onPublishToTopic",
+      "type": "function",
+      "required": false,
+      "default": "undefined",
+      "description": "Opens the sidebar publish view for this exact topic, prefilled with its latest value. The \"Publish to topic…\" item is not rendered without it."
     }
   ],
   "tokens": [

@@ -64,3 +64,29 @@ export const findTopicPayload = (
  */
 export const findTopicIsRetained = (data: MqttData, topic: string): boolean =>
   findTopicNode(data, topic)?.isRetained ?? false;
+
+/** What "Publish to topic…" starts the publish view from. */
+export interface PublishPrefill {
+  /** The latest payload, formatted like a copy; "" for a branch node. */
+  payload: string;
+  retain: boolean;
+}
+
+/**
+ * The starting point for "Publish to topic…": the topic's latest payload,
+ * formatted the same way Copy payload formats it, and its retained flag, so a
+ * value can be tweaked and sent straight back. A topic with no value of its
+ * own (an intermediate branch node, or one not in the tree) starts empty and
+ * not retained.
+ */
+export const getPublishPrefill = (
+  data: MqttData,
+  topic: string
+): PublishPrefill => {
+  const node = findTopicNode(data, topic);
+  const payload = node?.message ?? null;
+  return {
+    payload: payload === null ? "" : formatPayloadForCopy(payload),
+    retain: node?.isRetained ?? false,
+  };
+};

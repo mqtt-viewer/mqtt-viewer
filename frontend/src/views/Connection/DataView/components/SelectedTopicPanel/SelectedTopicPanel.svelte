@@ -41,6 +41,9 @@
   export let copyTopicPath: (topic: string) => void;
   export let onClearRetained: (topic: string) => void;
   export let onClearRetainedBelow: (prefix: string) => void;
+  /** Opens the sidebar publish view; the menu item is hidden without it. */
+  export let onPublishToTopic: ((topic: string) => void) | undefined =
+    undefined;
   /** Sparkplug rebirth requests from the payload banner (confirmed upstream). */
   export let onRequestRebirth:
     | ((targets: { group: string; node: string }[]) => void)
@@ -388,6 +391,7 @@
                   onExport={exportTopicMessages}
                   {onClearRetained}
                   {onClearRetainedBelow}
+                  {onPublishToTopic}
                 />
               </div>
             {/if}

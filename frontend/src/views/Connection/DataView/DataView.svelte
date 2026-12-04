@@ -274,6 +274,19 @@
   const { isOpen: isClearRetainedOpen, request: clearRetainedRequest } =
     clearRetained;
 
+  // "Publish to topic…" from any topic menu opens the sidebar's publish view
+  // on that topic. The payload starts from the topic's latest value in the
+  // tree store, which also backs the selected-topic panel, so all three
+  // surfaces prefill the same text. Absent while "not connected" is showing,
+  // which is also when publishing cannot work.
+  let sidebar: Sidebar | undefined;
+  const publishToTopic = (topic: string) => {
+    sidebar?.openForTopic(
+      topic,
+      dataPanel?.getPublishPrefill(topic) ?? { payload: "", retain: false }
+    );
+  };
+
   // Sparkplug rebirth requests command a live edge node, so every surface
   // (tree rows, the bulk banner, the payload banner) confirms through here.
   const rebirth = createRebirthFlow(connection.connectionDetails.id);
@@ -365,6 +378,7 @@
       bind:width={publishPanelWidth}
     >
       <Sidebar
+        bind:this={sidebar}
         {connection}
         {isPublishDisabled}
         getTopicMatchesSubscription={matchedTopicsStore.getTopicMatch}
@@ -405,6 +419,7 @@
             {exportTopicMessages}
             onClearRetained={clearRetained.requestClear}
             onClearRetainedBelow={clearRetained.requestClearBelow}
+            onPublishToTopic={publishToTopic}
             onRequestRebirth={rebirth.requestRebirth}
           />
         {/if}
@@ -427,6 +442,7 @@
             onTogglePin={(topic) => pinnedTopicsStore.toggle(topic)}
             onClearRetained={clearRetained.requestClear}
             onClearRetainedBelow={clearRetained.requestClearBelow}
+            onPublishToTopic={publishToTopic}
             onRequestRebirth={rebirth.requestRebirth}
             firstConnectedAtMs={connection.firstConnectedThisSessionAtMs ?? 0}
             mqttVersion={connection.connectionDetails.mqttVersion === "3"
@@ -464,6 +480,7 @@
           onTogglePin={(topic) => pinnedTopicsStore.toggle(topic)}
           onClearRetained={clearRetained.requestClear}
           onClearRetainedBelow={clearRetained.requestClearBelow}
+          onPublishToTopic={publishToTopic}
           onRequestRebirth={rebirth.requestRebirth}
           firstConnectedAtMs={connection.firstConnectedThisSessionAtMs ?? 0}
           mqttVersion={connection.connectionDetails.mqttVersion === "3"

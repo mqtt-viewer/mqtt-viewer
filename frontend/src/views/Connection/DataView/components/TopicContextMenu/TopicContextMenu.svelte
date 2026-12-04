@@ -36,6 +36,12 @@
    * apart from the tree; the item is not rendered without it.
    */
   export let onShowInTree: ((topic: string) => void) | undefined = undefined;
+  /**
+   * Opens the sidebar publish view for this exact topic. The item is not rendered
+   * without it, so a surface that has no publish view to open never offers it.
+   */
+  export let onPublishToTopic: ((topic: string) => void) | undefined =
+    undefined;
 
   // Right-click does not move selection, so the menu names its own target.
   // Without this, a right-click on one topic while another is selected gives no
@@ -83,6 +89,15 @@
     <span>Copy topic path</span>
   </span>
 </DropdownMenuItem>
+
+{#if onPublishToTopic}
+  <DropdownMenuItem onClick={() => onPublishToTopic?.(topic)}>
+    <span class="flex items-center gap-2">
+      <Icon type="message" size={16} />
+      <span>Publish to topic…</span>
+    </span>
+  </DropdownMenuItem>
+{/if}
 
 {#if hasPayload}
   <DropdownMenuItem onClick={() => onCopyPayload(topic)}>

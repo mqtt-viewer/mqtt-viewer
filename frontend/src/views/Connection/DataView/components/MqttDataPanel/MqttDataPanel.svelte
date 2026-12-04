@@ -44,6 +44,7 @@
     findTopicNode,
     findTopicPayload,
     formatPayloadForCopy,
+    getPublishPrefill as getPublishPrefillFromData,
   } from "../../payload-copy";
   import { GetRetainedTopicsUnderPrefix } from "bindings/mqtt-viewer/backend/app/app";
 
@@ -62,6 +63,9 @@
   export let exportTopicMessages: (topic: string) => void;
   export let onClearRetained: (topic: string) => void;
   export let onClearRetainedBelow: (prefix: string) => void;
+  /** Opens the sidebar publish view; the menu item is hidden without it. */
+  export let onPublishToTopic: ((topic: string) => void) | undefined =
+    undefined;
   /** Opens the rebirth confirmation; nothing is published before it. */
   export let onRequestRebirth: (targets: RebirthTarget[]) => void = () => {};
   /**
@@ -106,6 +110,11 @@
   // payload per topic, utf8-decoded by the same path the selected-topic panel
   // uses. Shared with the graph so both views copy identical text.
   const getTopicPayload = (topic: string) => findTopicPayload(get(mqttDataStore), topic);
+
+  // What the publish view starts from, read from the same store the menus
+  // already use. The rules live in payload-copy so they are unit-tested.
+  export const getPublishPrefill = (topic: string) =>
+    getPublishPrefillFromData(get(mqttDataStore), topic);
 
   const copyPayload = async (topic: string) => {
     const payload = getTopicPayload(topic);
@@ -426,6 +435,7 @@
             onExport={exportTopicMessages}
             {onClearRetained}
             {onClearRetainedBelow}
+            {onPublishToTopic}
           />
         {/if}
       </svelte:fragment>
@@ -499,6 +509,7 @@
         {exportTopicMessages}
         {onClearRetained}
         {onClearRetainedBelow}
+        {onPublishToTopic}
         {searchStore}
         {pinnedTopicsStore}
       >

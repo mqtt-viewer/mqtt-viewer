@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-10-21T21:50:19.502Z",
+  "generatedAt": "2026-12-13T03:38:44.344Z",
   "tokensRef": "src/design-system/design-tokens.json",
   "components": [
     {
@@ -3810,6 +3810,13 @@
           "type": "boolean",
           "required": false,
           "description": "False while the connection's tab is in the background; pauses the Sparkplug tree until the tab shows again."
+        },
+        {
+          "name": "onPublishToTopic",
+          "type": "function",
+          "required": false,
+          "default": "undefined",
+          "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
         }
       ],
       "tokens": [
@@ -4562,6 +4569,13 @@
           "type": "object",
           "required": false,
           "description": "Shared filter text store from the List view, so filter survives the List/Graph toggle. Absent in storybook/dev: falls back to local state."
+        },
+        {
+          "name": "onPublishToTopic",
+          "type": "function",
+          "required": false,
+          "default": "undefined",
+          "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
         }
       ],
       "tokens": [
@@ -4827,6 +4841,13 @@
           "required": false,
           "default": null,
           "description": "Passed to PayloadTab for the Sparkplug banner's Request rebirth action."
+        },
+        {
+          "name": "onPublishToTopic",
+          "type": "function",
+          "required": false,
+          "default": "undefined",
+          "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
         }
       ],
       "tokens": [
@@ -6506,6 +6527,13 @@
           "required": false,
           "default": "undefined",
           "description": "Opens the topic's ancestors in the topic tree and scrolls to it. Passed only for a right-click in the pinned block; the \"Show in tree\" item is not rendered without it, so the graph, the pop-out and the selected-topic panel never show it."
+        },
+        {
+          "name": "onPublishToTopic",
+          "type": "function",
+          "required": false,
+          "default": "undefined",
+          "description": "Opens the sidebar publish view for this exact topic, prefilled with its latest value. The \"Publish to topic…\" item is not rendered without it."
         }
       ],
       "tokens": [
