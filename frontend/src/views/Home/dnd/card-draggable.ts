@@ -166,7 +166,12 @@ export const cardDraggable: Action<HTMLElement, CardDraggableParams> = (
     window.addEventListener("pointercancel", onPointerCancel);
   };
 
+  // The identicon is an <img>: without this the browser starts its own image
+  // drag, cancels the pointer stream and the card never moves.
+  const onNativeDragStart = (event: DragEvent) => event.preventDefault();
+
   node.addEventListener("pointerdown", onPointerDown);
+  node.addEventListener("dragstart", onNativeDragStart);
 
   return {
     update(next: CardDraggableParams) {
@@ -175,6 +180,7 @@ export const cardDraggable: Action<HTMLElement, CardDraggableParams> = (
     destroy() {
       abort();
       node.removeEventListener("pointerdown", onPointerDown);
+      node.removeEventListener("dragstart", onNativeDragStart);
     },
   };
 };
