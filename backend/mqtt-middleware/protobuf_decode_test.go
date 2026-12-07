@@ -658,3 +658,23 @@ func TestExplicitStateRuleClaimsLegacyState(t *testing.T) {
 		t.Error("expected no Sparkplug meta on a topic a rule claimed")
 	}
 }
+
+// An empty payload on a bound topic is a retained clear, not an empty
+// message: it stays raw and unflagged so retained tracking sees the clear.
+func TestEmptyPayloadOnBoundTopicStaysRaw(t *testing.T) {
+	resolver := &matcherResolver{
+		matcher: topicmatching.NewProtoBindingMatcher([]models.ProtoBindingRule{
+			{ID: 1, TopicFilter: "sensors/#", MessageType: "test.HelloMessage"},
+		}),
+		registry: loadGoodRegistry(t),
+	}
+	mw := NewProtoDecodeMiddleware(resolver, sparkplugRegistryFunc(loadTestRegistry(t)), sparkplug.NewSessionStore())
+
+	msg := runMiddleware(t, mw, "sensors/1", []byte{})
+	if len(msg.Payload) != 0 {
+		t.Errorf("expected the empty payload untouched, got %q", msg.Payload)
+	}
+	if msg.MiddlewareProperties != nil && len(*msg.MiddlewareProperties) != 0 {
+		t.Errorf("expected no decode flags on an empty payload, got %v", *msg.MiddlewareProperties)
+	}
+}

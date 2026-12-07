@@ -79,6 +79,12 @@ func NewProtoDecodeMiddleware(resolver ProtoResolver, sparkplugRegistry Sparkplu
 
 // decodeRule decodes a message claimed by a per-topic binding rule.
 func decodeRule(resolver ProtoResolver, params *mqtt.MqttMessage, typeName string) error {
+	// An empty payload is how MQTT clears a retained message. Leave it raw
+	// and unflagged: decoding it would yield "{}" and hide the clear from
+	// retained tracking.
+	if len(params.Payload) == 0 {
+		return nil
+	}
 	descriptor, ok := resolver.RuleDescriptor(typeName)
 	if !ok {
 		setDecodeFailed(params, typeName)
