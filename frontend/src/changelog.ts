@@ -57,17 +57,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "unreleased",
-    released: false,
-    date: "In development",
-    headline: "In the next update",
+    version: "1.3.0",
+    released: true,
+    date: "December 2026",
+    headline: "What's new in MQTT Viewer 1.3",
     intro:
-      "Here's what's landed since 1.2.0. I'll tidy these notes up and give them a version when the update ships.",
+      "Connection groups and search on Home, plus fixes for copying and startup on macOS.",
     sections: [
       {
         group: "Added",
         title: "Connection groups and Home search",
-        body: "You can now sort connections into groups on the Home screen: create, rename, delete and fold them, then drag a card onto a group or pick one in the connection settings. A search box filters by name or host as you type and highlights the match.",
+        body: "Sort connections into groups on Home, drag cards between them, and filter by name or host.",
         thanks: [
           {
             name: "KevinJoosten",
@@ -77,19 +77,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         group: "Fixed",
-        title: "Startup on older macOS WebKit",
-        body: "I removed a hostname validation expression that could leave a blank window on older WebKit versions.",
-        thanks: [
-          {
-            name: "sikmir",
-            url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/48",
-          },
-        ],
-      },
-      {
-        group: "Fixed",
         title: "Copying on macOS",
-        body: "Copy path, copy payload and copying the topic name work again. I now use the system clipboard directly, and a failed copy says so instead of claiming success.",
+        body: "Copy path, payload and topic name work again, and a failed copy now says so.",
         thanks: [
           {
             name: "SoftwareKM",
@@ -97,7 +86,19 @@ export const CHANGELOG: ChangelogEntry[] = [
           },
         ],
       },
+      {
+        group: "Fixed",
+        title: "Startup on older macOS WebKit",
+        body: "No more blank window on start with older WebKit versions.",
+        thanks: [
+          {
+            name: "sikmir",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/48",
+          },
+        ],
+      },
     ],
+    outro: "Found a bug? Let me know through the Feedback button.",
   },
   {
     version: "1.2.0",
