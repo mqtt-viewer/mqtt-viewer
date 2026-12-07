@@ -118,11 +118,11 @@ func (a *App) UpdateConnection(conn *models.Connection) error {
 		ID: conn.ID,
 	}
 	// proto_reg_dir is owned by the proto-import operations (ImportProtoDir,
-	// ImportProtoFiles, ReimportProto, ClearProtoImport) now, not by the
-	// connection edit form; omit it so a frontend row holding a stale
-	// ProtoRegDir pointer (fetched before an import changed it) can't
-	// silently revert it on save.
-	err := a.Db.Model(updated).Omit("proto_reg_dir").Updates(conn)
+	// ImportProtoFiles, ReimportProto, ClearProtoImport) and group_id by the
+	// connection-group operations, not by the connection edit form; omit both
+	// so a frontend row holding a stale value (fetched before one of those
+	// operations changed it) can't silently revert it on save.
+	err := a.Db.Model(updated).Omit("proto_reg_dir", "group_id").Updates(conn)
 	if err.Error != nil {
 		return err.Error
 	}

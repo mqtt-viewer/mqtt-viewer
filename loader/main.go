@@ -32,6 +32,7 @@ func main() {
 		&models.SysMetricMapping{},
 		&models.PinnedTopic{},
 		&models.ProtoBindingRule{},
+		&models.ConnectionGroup{},
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to load gorm schema: %v\n", err)

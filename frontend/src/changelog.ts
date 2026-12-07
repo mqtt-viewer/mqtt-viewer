@@ -20,6 +20,8 @@
 export interface ChangelogThanks {
   name: string;
   url: string;
+  // Optional text after the linked name, without trailing punctuation.
+  reason?: string;
 }
 
 // Sections are grouped under these headings in the dialog and the release
@@ -58,34 +60,20 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "unreleased",
     released: false,
     date: "In development",
-    headline: "What's new in MQTT Viewer 1.2",
+    headline: "In the next update",
     intro:
-      "Sparkplug B with real metric names and a live view of the whole network. Plus a month of fixes.",
+      "Here's what's landed since 1.2.0. I'll tidy these notes up and give them a version when the update ships.",
     sections: [
       {
         group: "Added",
-        title: "Sparkplug B with the names filled in",
-        body: "With Sparkplug decoding on, NDATA and DDATA messages show the metric names from the node's birth instead of bare aliases.",
+        title: "Connection groups and Home search",
+        body: "You can now sort connections into groups on the Home screen: create, rename, delete and fold them, then drag a card onto a group or pick one in the connection settings. A search box filters by name or host as you type and highlights the match.",
         thanks: [
           {
-            name: "adamwoodland2",
-            url: "https://github.com/mqtt-viewer/mqtt-viewer/discussions/14",
-          },
-          {
-            name: "thebaldgeek",
-            url: "https://github.com/mqtt-viewer/mqtt-viewer/discussions/14",
+            name: "KevinJoosten",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/203",
           },
         ],
-      },
-      {
-        group: "Added",
-        title: "A live view of your Sparkplug network",
-        body: "Groups, edge nodes, devices and metrics in one tree beside the list and graph views, with sequence gaps, rebirth storms, offline nodes and unnamed metrics flagged.",
-      },
-      {
-        group: "Added",
-        title: "Request a rebirth from the Sparkplug view",
-        body: "Sends Node Control/Rebirth to one edge node, or to every node missing a birth, after a confirmation.",
       },
       {
         group: "Added",
@@ -93,9 +81,71 @@ export const CHANGELOG: ChangelogEntry[] = [
         body: "Import your .proto files in the connection settings and bind topic filters to message types. Matching messages decode as they arrive and encode when you publish, and the publish panel lets you pick another type or send raw.",
       },
       {
+        group: "Fixed",
+        title: "Failed publishes say why",
+        body: "A publish the app couldn't send showed no message at all. It now does, including when the payload doesn't fit the Protobuf type you picked.",
+      },
+      {
+        group: "Fixed",
+        title: "Startup on older macOS WebKit",
+        body: "I removed a hostname validation expression that could leave a blank window on older WebKit versions.",
+        thanks: [
+          {
+            name: "sikmir",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/48",
+          },
+        ],
+      },
+      {
+        group: "Fixed",
+        title: "Copying on macOS",
+        body: "Copy path, copy payload and copying the topic name work again. I now use the system clipboard directly, and a failed copy says so instead of claiming success.",
+        thanks: [
+          {
+            name: "SoftwareKM",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/204",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "1.2.0",
+    released: true,
+    date: "October 2026",
+    headline: "What's new in MQTT Viewer 1.2",
+    intro:
+      "Sparkplug metric names, a live network view and expandable pinned topics.",
+    sections: [
+      {
         group: "Added",
-        title: "Pinned topics open to show everything beneath them",
-        body: "A pinned branch now expands in place at the top of the tree, and pinning one opens its first level for you. Drag the bottom edge of the pinned block to resize it, and right-click a row in it for Show in tree.",
+        title: "Broker status in the browser",
+        body: "Open Broker status from the view selector in Docker and Home Assistant.",
+      },
+      {
+        group: "Added",
+        title: "A live view of your Sparkplug network",
+        body: "Inspect groups, nodes, devices and metrics with warnings and rebirth requests.",
+      },
+      {
+        group: "Added",
+        title: "Improved Sparkplug B decoding",
+        body: "Sparkplug decoding resolves NDATA and DDATA aliases to metric names.",
+        thanks: [
+          {
+            name: "adamwoodland2",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/discussions/14#discussioncomment-12612115",
+          },
+          {
+            name: "thebaldgeek",
+            url: "https://github.com/mqtt-viewer/mqtt-viewer/discussions/14#discussioncomment-12629663",
+          },
+        ],
+      },
+      {
+        group: "Added",
+        title: "Expandable pinned topics",
+        body: "Expand pinned branches, filter them with search and resize the pinned block.",
         thanks: [
           {
             name: "mrpiggi",
@@ -106,37 +156,38 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         group: "Fixed",
         title: "Crash when decoding Sparkplug on MQTT 3 connections",
-        body: "The first Sparkplug message on an MQTT 3.1 or 3.1.1 connection closed the app.",
+        body: "",
         thanks: [
           { name: "CantDecodeMe", url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/184" },
         ],
       },
       {
         group: "Fixed",
-        title: "Saved passwords stay encrypted when you edit a connection",
-        body: "Saving a connection without changing its password stored it unencrypted. I now encrypt any password stored that way the next time the app opens.",
+        title: "Repair unencrypted saved passwords",
+        body: "Unchanged passwords were saved unencrypted; startup now repairs them, but some long passwords resembling encrypted data need changing once.",
         thanks: [
           {
             name: "viktak",
             url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/181#issuecomment-5864069262",
+            reason: "for the logs that led to this",
           },
         ],
       },
       {
         group: "Fixed",
-        title: "Windows updates work when the app runs from another drive",
-        body: "The portable exe could not update itself from a drive other than the one holding Windows' temp folder. From 1.1.0 or earlier, download this version by hand once.",
+        title: "Windows updates across drives",
+        body: "From 1.1.0 or earlier, download this version manually once.",
         thanks: [{ name: "viktak", url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/181" }],
       },
       {
         group: "Fixed",
-        title: "Windows installs in protected folders no longer try to update themselves",
-        body: "An install under Program Files can't replace itself without admin rights, so the update dialog points to the releases page instead.",
+        title: "Updates from protected Windows folders",
+        body: "Installs under Program Files now link to the download instead of trying to update themselves.",
       },
       {
         group: "Fixed",
         title: "New messages no longer stick at \"Loading message...\"",
-        body: "The topic panel shows a new message as it arrives, or when you step onto it with the arrow keys.",
+        body: "",
         thanks: [
           { name: "ejannink", url: "https://github.com/mqtt-viewer/mqtt-viewer/issues/177" },
           {
@@ -148,12 +199,22 @@ export const CHANGELOG: ChangelogEntry[] = [
       {
         group: "Fixed",
         title: "Deleting a connection no longer mixes up the other tabs",
-        body: "The tabs after a deleted connection showed another connection's topics until the app restarted.",
+        body: "",
+      },
+      {
+        group: "Fixed",
+        title: "Panels keep their width when you switch views",
+        body: "",
+      },
+      {
+        group: "Fixed",
+        title: "Window buttons line up with the tab bar on macOS",
+        body: "",
       },
       {
         group: "Fixed",
         title: "Startup failures show an error instead of a blank window",
-        body: "If the app or a pop-out window cannot initialise, it says what went wrong and where to report it.",
+        body: "",
       },
       {
         group: "Fixed",
@@ -163,36 +224,31 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         group: "Fixed",
-        title: "Error messages no longer read \"[object Object]\"",
-        body: "An error that arrived as a bare object now shows its message, or \"Unknown error\" when it has none.",
-      },
-      {
-        group: "Fixed",
-        title: "Failed publishes say why",
-        body: "A publish the app couldn't send showed no message at all. It now does, including when the payload doesn't fit the Protobuf type you picked.",
+        title: "Connection failures show readable errors",
+        body: "",
       },
       {
         group: "Fixed",
         title: "The Docker image stops promptly",
-        body: "A request still in flight when the container stopped could hold it for 30 seconds, long enough for Docker to kill it before it disconnected from your brokers. It now gives up after 5 seconds and disconnects cleanly.",
+        body: "Shutdown waits at most 5 seconds for in-flight HTTP requests, down from 30.",
       },
       {
         group: "Fixed",
         title: "The topic tree no longer goes blank when it shrinks",
-        body: "Collapsing branches or narrowing a search while scrolled down could leave the tree empty until you scrolled again.",
+        body: "",
       },
       {
         group: "Fixed",
         title: "Topics named like toString or constructor show up",
-        body: "A topic level called toString or constructor now appears in the tree like any other, and no longer drops the rest of the messages that arrived with it.",
+        body: "",
       },
       {
         group: "Miscellaneous",
-        title: "Updated the Wails desktop shell to the current beta",
-        body: "The app runtime and the native shell now come from the same Wails release.",
+        title: "Wails desktop shell updated to beta.16",
+        body: "",
       },
     ],
-    outro: "Found a bug or a rough edge? Use the Feedback button, I want to know.",
+    outro: "Found a bug? Let me know through the Feedback button.",
   },
   {
     version: "1.1.0",
