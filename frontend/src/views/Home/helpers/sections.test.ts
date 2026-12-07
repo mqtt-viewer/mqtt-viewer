@@ -114,6 +114,18 @@ describe("buildHomeSections", () => {
     expect(s[0].total).toBe(1);
   });
 
+  it("keeps every group as a drop target while dragging during a search", () => {
+    const conns = [
+      conn(1, { groupId: 1, host: "192.168.10.1" }),
+      conn(2, { groupId: 2, host: "10.3.3.3" }),
+    ];
+    const s = build(conns, [A, B], "192.168.10", true);
+    expect(ids(s)).toEqual([null, 1, 2]);
+    expect(s[2].connections).toEqual([]);
+    expect(s[2].open).toBe(false);
+    expect(s[1].open).toBe(true);
+  });
+
   it("opens collapsed sections that have matches when searching", () => {
     const s = build(
       [conn(1, { groupId: 1, host: "192.168.10.1" })],

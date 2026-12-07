@@ -69,16 +69,20 @@ export const buildHomeSections = ({
 
   const sections = [null, ...groups].map((group) => {
     const all = bucket(group);
+    const matches = filterConnections(all, term);
     return {
       group,
-      connections: filterConnections(all, term),
+      connections: matches,
       total: all.length,
-      open: searching ? true : !group?.collapsed,
+      // Mid-search, a group with no matches shows only its header (a drop
+      // target while dragging).
+      open: searching ? matches.length > 0 : !group?.collapsed,
     };
   });
 
   return sections.filter((s, i) => {
-    if (i === 0 && isDragging) return true;
+    // While dragging every section stays a drop target, search or not.
+    if (isDragging) return true;
     if (searching) return s.connections.length > 0;
     if (i > 0) return true;
     return s.total > 0 || groups.length === 0;

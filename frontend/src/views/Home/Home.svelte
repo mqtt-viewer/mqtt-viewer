@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import HomeGroupSection from "./components/HomeGroupSection/HomeGroupSection.svelte";
   import HomeHeaderBar from "./components/HomeHeaderBar.svelte";
 
@@ -16,6 +17,9 @@
 
   let search = "";
   let renamingGroupId: number | null = null;
+  // A group made by "+ Group" whose first rename has not been committed yet.
+  // Cancelling that rename deletes it, so no stray "New group" piles up.
+  let freshGroupId: number | null = null;
   // Set while a card is being dragged.
   let draggingConnectionId: number | null = null;
   let dropTarget: number | "ungrouped" | null = null;
@@ -51,7 +55,20 @@
       search = "";
       const created = await connectionGroups.create("New group");
       renamingGroupId = created.id;
+      freshGroupId = created.id;
+      // It is sorted by name, so it can land below the fold.
+      await tick();
+      document
+        .querySelector(`[data-group-drop="${created.id}"]`)
+        ?.scrollIntoView({ block: "nearest" });
     });
+
+  const endRename = (id: number, committed: boolean) => {
+    renamingGroupId = null;
+    if (id !== freshGroupId) return;
+    freshGroupId = null;
+    if (!committed) deleteGroup(id);
+  };
 
   const renameGroup = (id: number, name: string) =>
     run("Failed to rename group", () => connectionGroups.rename(id, name));
@@ -129,7 +146,7 @@
             isDropTarget={dropTarget === (group?.id ?? "ungrouped")}
             onToggle={() => group && toggleGroup(group.id, !group.collapsed)}
             onRename={(name) => group && renameGroup(group.id, name)}
-            onRenameEnd={() => (renamingGroupId = null)}
+            onRenameEnd={(committed) => group && endRename(group.id, committed)}
             onDelete={() => group && deleteGroup(group.id)}
             onCardDragStart={(id) => (draggingConnectionId = id)}
             {onCardHover}

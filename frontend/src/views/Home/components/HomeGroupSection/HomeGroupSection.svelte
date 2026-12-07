@@ -21,9 +21,9 @@
   export let ungroupedLabel = "Ungrouped";
   export let onToggle: () => void = () => {};
   export let onRename: (name: string) => void = () => {};
-  // Fires on every end of a rename (commit or Escape) so the parent can drop
-  // its own rename state.
-  export let onRenameEnd: () => void = () => {};
+  // Fires on every end of a rename so the parent can drop its own rename
+  // state. committed is false for Escape or a blank name.
+  export let onRenameEnd: (committed: boolean) => void = () => {};
   export let onDelete: () => void = () => {};
   // Card drag callbacks, passed through to the card grid.
   export let onCardDragStart: (connectionId: number) => void = () => {};
@@ -41,13 +41,13 @@
     : `${section.total}`;
 
   const commitRename = (name: string) => {
-    endRename();
+    endRename(name !== "");
     if (name && name !== group?.name) onRename(name);
   };
 
-  const endRename = () => {
+  const endRename = (committed = false) => {
     renaming = false;
-    onRenameEnd();
+    onRenameEnd(committed);
   };
 </script>
 
