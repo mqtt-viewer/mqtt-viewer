@@ -76,6 +76,16 @@ export const CHANGELOG: ChangelogEntry[] = [
         ],
       },
       {
+        group: "Added",
+        title: "Decode your own Protobuf messages by topic",
+        body: "Import your .proto files in the connection settings and bind topic filters to message types. Matching messages decode as they arrive and encode when you publish, and the publish panel lets you pick another type or send raw.",
+      },
+      {
+        group: "Fixed",
+        title: "Failed publishes say why",
+        body: "A publish the app couldn't send showed no message at all. It now does, including when the payload doesn't fit the Protobuf type you picked.",
+      },
+      {
         group: "Fixed",
         title: "Startup on older macOS WebKit",
         body: "I removed a hostname validation expression that could leave a blank window on older WebKit versions.",

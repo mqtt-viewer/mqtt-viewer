@@ -31,6 +31,7 @@ func main() {
 		&models.CollectionCollapsedState{},
 		&models.SysMetricMapping{},
 		&models.PinnedTopic{},
+		&models.ProtoBindingRule{},
 		&models.ConnectionGroup{},
 	)
 	if err != nil {

@@ -13,6 +13,9 @@ import * as models$0 from "../models/models.js";
 import * as mqtt$0 from "../mqtt/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as topicmatching$0 from "../topic-matching/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as update$0 from "../update/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -39,9 +42,21 @@ export function AcknowledgeStarPrompt(): $CancellablePromise<models$0.AppSetting
     });
 }
 
+/**
+ * AddProtoBindingRule takes the full row (unlike AddSubscription) so the
+ * frontend can supply the topic filter and type in one call. SortOrder is
+ * forced to one past the connection's current max, regardless of anything
+ * the caller supplied.
+ */
+export function AddProtoBindingRule(connId: number, rule: models$0.ProtoBindingRule): $CancellablePromise<models$0.ProtoBindingRule | null> {
+    return $Call.ByID(4294370082, connId, rule).then(($result: any) => {
+        return $$createType2($result);
+    });
+}
+
 export function AddSubscription(connectionId: number): $CancellablePromise<models$0.Subscription | null> {
     return $Call.ByID(1707702138, connectionId).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType4($result);
     });
 }
 
@@ -52,7 +67,7 @@ export function AddSubscription(connectionId: number): $CancellablePromise<model
  */
 export function AddSysMetricMapping(connId: number, mapping: models$0.SysMetricMapping): $CancellablePromise<models$0.SysMetricMapping | null> {
     return $Call.ByID(362334174, connId, mapping).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
@@ -61,7 +76,7 @@ export function AddSysMetricMapping(connId: number, mapping: models$0.SysMetricM
  */
 export function CheckForUpdates(): $CancellablePromise<update$0.UpdateResponse | null> {
     return $Call.ByID(2570002251).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType8($result);
     });
 }
 
@@ -86,6 +101,17 @@ export function ClearConnectionLogs(connId: number): $CancellablePromise<void> {
 }
 
 /**
+ * ClearProtoImport removes the connection's internal proto-imports directory
+ * and forgets the recorded source, leaving any binding rules in place: they
+ * simply show as stale once their message types are gone from the registry.
+ */
+export function ClearProtoImport(connId: number): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(4026602284, connId).then(($result: any) => {
+        return $$createType10($result);
+    });
+}
+
+/**
  * ClearReceivedMessages deletes all durable history (optionally for one
  * connection) and compacts the file.
  */
@@ -99,7 +125,7 @@ export function ConnectMqtt(connId: number): $CancellablePromise<void> {
 
 export function CreateCollection(params: $models.CreateCollectionParams): $CancellablePromise<models$0.Collection> {
     return $Call.ByID(2462867700, params).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType11($result);
     });
 }
 
@@ -128,6 +154,15 @@ export function DeleteConnectionGroup(id: number): $CancellablePromise<void> {
 
 export function DeleteFilterHistoryEntry(connectionId: number, text: string): $CancellablePromise<void> {
     return $Call.ByID(449713245, connectionId, text);
+}
+
+/**
+ * DeleteProtoBindingRule scopes by both id and connection_id so a connection
+ * can only delete its own rules; deleting an id owned by another connection
+ * is a silent no-op (SysMetricMapping precedent).
+ */
+export function DeleteProtoBindingRule(connId: number, id: number): $CancellablePromise<void> {
+    return $Call.ByID(3582144274, connId, id);
 }
 
 export function DeletePublishHistoryEntry(id: number): $CancellablePromise<void> {
@@ -159,7 +194,7 @@ export function DeleteRetainedMessage(connId: number, topic: string): $Cancellab
  */
 export function DeleteRetainedMessages(connId: number, topics: string[]): $CancellablePromise<$models.ClearRetainedResult> {
     return $Call.ByID(1238327631, connId, topics).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType12($result);
     });
 }
 
@@ -181,7 +216,7 @@ export function DisconnectMqtt(connId: number): $CancellablePromise<void> {
  */
 export function DuplicateCollectionMessage(id: number): $CancellablePromise<models$0.CollectionMessage> {
     return $Call.ByID(2896789728, id).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType13($result);
     });
 }
 
@@ -195,7 +230,7 @@ export function ExportAllMessages(connId: number): $CancellablePromise<string> {
  */
 export function ExportAllMessagesData(connId: number): $CancellablePromise<$models.ExportedMessagesPayload> {
     return $Call.ByID(2564244353, connId).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType14($result);
     });
 }
 
@@ -209,7 +244,7 @@ export function ExportTopicMessages(connId: number, topic: string): $Cancellable
  */
 export function ExportTopicMessagesData(connId: number, topic: string): $CancellablePromise<$models.ExportedMessagesPayload> {
     return $Call.ByID(711339501, connId, topic).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType14($result);
     });
 }
 
@@ -224,13 +259,13 @@ export function FocusTopicWindow(params: $models.OpenTopicWindowParams): $Cancel
 
 export function GetAllConnections(): $CancellablePromise<$models.Connections> {
     return $Call.ByID(3922339528).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType15($result);
     });
 }
 
 export function GetAllSubscriptionsByConnectionId(): $CancellablePromise<{ [_ in `${number}`]?: models$0.Subscription[] }> {
     return $Call.ByID(3141731323).then(($result: any) => {
-        return $$createType13($result);
+        return $$createType17($result);
     });
 }
 
@@ -245,13 +280,13 @@ export function GetAppSettings(): $CancellablePromise<models$0.AppSettings> {
 
 export function GetChartWindows(): $CancellablePromise<models$0.ChartWindow[]> {
     return $Call.ByID(3282938669).then(($result: any) => {
-        return $$createType15($result);
+        return $$createType19($result);
     });
 }
 
 export function GetCollectionCollapsedStates(): $CancellablePromise<models$0.CollectionCollapsedState[]> {
     return $Call.ByID(3092357895).then(($result: any) => {
-        return $$createType17($result);
+        return $$createType21($result);
     });
 }
 
@@ -262,7 +297,7 @@ export function GetCollectionCollapsedStates(): $CancellablePromise<models$0.Col
  */
 export function GetCollectionsForConnection(connectionID: number): $CancellablePromise<models$0.Collection[]> {
     return $Call.ByID(2553763368, connectionID).then(($result: any) => {
-        return $$createType18($result);
+        return $$createType22($result);
     });
 }
 
@@ -272,7 +307,7 @@ export function GetCollectionsForConnection(connectionID: number): $CancellableP
  */
 export function GetConnectionGroups(): $CancellablePromise<models$0.ConnectionGroup[]> {
     return $Call.ByID(1411187136).then(($result: any) => {
-        return $$createType20($result);
+        return $$createType24($result);
     });
 }
 
@@ -282,7 +317,7 @@ export function GetConnectionGroups(): $CancellablePromise<models$0.ConnectionGr
  */
 export function GetConnectionLogs(connId: number): $CancellablePromise<mqtt$0.LogEntry[]> {
     return $Call.ByID(226016115, connId).then(($result: any) => {
-        return $$createType22($result);
+        return $$createType26($result);
     });
 }
 
@@ -295,19 +330,30 @@ export function GetDatabaseSizeBytes(): $CancellablePromise<number> {
 
 export function GetEnvInfo(): $CancellablePromise<$models.EnvInfo> {
     return $Call.ByID(3369643427).then(($result: any) => {
-        return $$createType23($result);
+        return $$createType27($result);
     });
 }
 
 export function GetFilterHistoriesForConnection(connectionID: number): $CancellablePromise<models$0.FilterHistory[]> {
     return $Call.ByID(2941945813, connectionID).then(($result: any) => {
-        return $$createType25($result);
+        return $$createType29($result);
+    });
+}
+
+/**
+ * GetMatchingProtoTypeForTopic resolves topic via MatchUncached so one-off
+ * lookups (the publish panel, the bindings form's topic tester) never evict
+ * the decode hot path's cache.
+ */
+export function GetMatchingProtoTypeForTopic(connId: number, topic: string): $CancellablePromise<topicmatching$0.ProtoBindingMatch> {
+    return $Call.ByID(2235332009, connId, topic).then(($result: any) => {
+        return $$createType30($result);
     });
 }
 
 export function GetMatchingSubscriptionForTopic(connId: number, topic: string): $CancellablePromise<models$0.Subscription | null> {
     return $Call.ByID(2749766752, connId, topic).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType4($result);
     });
 }
 
@@ -317,7 +363,7 @@ export function GetMatchingSubscriptionForTopic(connId: number, topic: string): 
  */
 export function GetMemoryLimitModel(): $CancellablePromise<$models.MemoryLimitModel> {
     return $Call.ByID(3157485139).then(($result: any) => {
-        return $$createType26($result);
+        return $$createType31($result);
     });
 }
 
@@ -328,7 +374,7 @@ export function GetMemoryLimitModel(): $CancellablePromise<$models.MemoryLimitMo
  */
 export function GetMemoryStats(): $CancellablePromise<$models.MemoryStats> {
     return $Call.ByID(3870247942).then(($result: any) => {
-        return $$createType27($result);
+        return $$createType32($result);
     });
 }
 
@@ -343,7 +389,7 @@ export function GetMemoryStats(): $CancellablePromise<$models.MemoryStats> {
  */
 export function GetMessageById(connId: number, topic: string, id: string, timeMs: number): $CancellablePromise<[mqtt$0.MqttMessage, boolean]> {
     return $Call.ByID(2592571623, connId, topic, id, timeMs).then(($result: any) => {
-        $result[0] = $$createType28($result[0]);
+        $result[0] = $$createType33($result[0]);
         return $result;
     });
 }
@@ -355,7 +401,7 @@ export function GetMessageById(connId: number, topic: string, id: string, timeMs
  */
 export function GetMessageHistory(connId: number, topic: string, limit: number): $CancellablePromise<mqtt$0.MqttMessage[]> {
     return $Call.ByID(3700437937, connId, topic, limit).then(($result: any) => {
-        return $$createType29($result);
+        return $$createType34($result);
     });
 }
 
@@ -368,7 +414,7 @@ export function GetMessageHistory(connId: number, topic: string, limit: number):
  */
 export function GetMessageTimeline(connId: number, topic: string, limit: number): $CancellablePromise<mqtt$0.MqttMessageStub[]> {
     return $Call.ByID(3329510004, connId, topic, limit).then(($result: any) => {
-        return $$createType31($result);
+        return $$createType36($result);
     });
 }
 
@@ -381,19 +427,19 @@ export function GetMessageTimeline(connId: number, topic: string, limit: number)
  */
 export function GetMessagesByIds(connId: number, topic: string, ids: string[], timesMs: number[]): $CancellablePromise<mqtt$0.MqttMessage[]> {
     return $Call.ByID(1309585445, connId, topic, ids, timesMs).then(($result: any) => {
-        return $$createType29($result);
+        return $$createType34($result);
     });
 }
 
 export function GetMqttStats(): $CancellablePromise<$models.MqttStats> {
     return $Call.ByID(2888945465).then(($result: any) => {
-        return $$createType32($result);
+        return $$createType37($result);
     });
 }
 
 export function GetPanelSizes(): $CancellablePromise<models$0.PanelSize[]> {
     return $Call.ByID(3836927596).then(($result: any) => {
-        return $$createType34($result);
+        return $$createType39($result);
     });
 }
 
@@ -402,13 +448,30 @@ export function GetPanelSizes(): $CancellablePromise<models$0.PanelSize[]> {
  */
 export function GetPinnedTopics(connectionID: number): $CancellablePromise<models$0.PinnedTopic[]> {
     return $Call.ByID(1409829178, connectionID).then(($result: any) => {
-        return $$createType36($result);
+        return $$createType41($result);
+    });
+}
+
+export function GetProtoBindingRulesByConnectionId(connId: number): $CancellablePromise<models$0.ProtoBindingRule[]> {
+    return $Call.ByID(535626398, connId).then(($result: any) => {
+        return $$createType42($result);
+    });
+}
+
+/**
+ * GetProtoState is the cheap, no-compile read used for event-driven
+ * refetches: it reads whatever is already in memory (plus rules from the
+ * DB) rather than recompiling.
+ */
+export function GetProtoState(connId: number): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(2173914579, connId).then(($result: any) => {
+        return $$createType10($result);
     });
 }
 
 export function GetPublishHistoriesForConnection(connectionID: number): $CancellablePromise<models$0.PublishHistory[]> {
     return $Call.ByID(3102818020, connectionID).then(($result: any) => {
-        return $$createType38($result);
+        return $$createType44($result);
     });
 }
 
@@ -421,7 +484,7 @@ export function GetPublishHistoriesForConnection(connectionID: number): $Cancell
  */
 export function GetReceivedMessageById(connectionID: number, topic: string, id: number): $CancellablePromise<[mqtt$0.MqttMessage, boolean]> {
     return $Call.ByID(2888436030, connectionID, topic, id).then(($result: any) => {
-        $result[0] = $$createType28($result[0]);
+        $result[0] = $$createType33($result[0]);
         return $result;
     });
 }
@@ -447,7 +510,7 @@ export function GetReceivedMessageCount(connectionID: number, topic: string): $C
  */
 export function GetReceivedMessageWindow(connectionID: number, topic: string, beforeID: number, afterID: number, limit: number): $CancellablePromise<mqtt$0.MqttMessage[]> {
     return $Call.ByID(2230097254, connectionID, topic, beforeID, afterID, limit).then(($result: any) => {
-        return $$createType29($result);
+        return $$createType34($result);
     });
 }
 
@@ -459,7 +522,7 @@ export function GetReceivedMessageWindow(connectionID: number, topic: string, be
  */
 export function GetReceivedMessagesByIds(connectionID: number, topic: string, ids: number[]): $CancellablePromise<mqtt$0.MqttMessage[]> {
     return $Call.ByID(508166040, connectionID, topic, ids).then(($result: any) => {
-        return $$createType29($result);
+        return $$createType34($result);
     });
 }
 
@@ -473,7 +536,7 @@ export function GetReceivedMessagesByIds(connectionID: number, topic: string, id
  */
 export function GetReceivedTimelineWindow(connectionID: number, topic: string, beforeID: number, afterID: number, limit: number): $CancellablePromise<mqtt$0.MqttMessageStub[]> {
     return $Call.ByID(3455009092, connectionID, topic, beforeID, afterID, limit).then(($result: any) => {
-        return $$createType31($result);
+        return $$createType36($result);
     });
 }
 
@@ -489,13 +552,13 @@ export function GetReceivedTimelineWindow(connectionID: number, topic: string, b
  */
 export function GetRetainedTopicsUnderPrefix(connId: number, prefix: string): $CancellablePromise<string[]> {
     return $Call.ByID(570234138, connId, prefix).then(($result: any) => {
-        return $$createType39($result);
+        return $$createType45($result);
     });
 }
 
 export function GetSortStates(): $CancellablePromise<models$0.SortState[]> {
     return $Call.ByID(2748919454).then(($result: any) => {
-        return $$createType41($result);
+        return $$createType47($result);
     });
 }
 
@@ -516,7 +579,7 @@ export function GetSortStates(): $CancellablePromise<models$0.SortState[]> {
  */
 export function GetSparkplugMessageHistory(connectionId: number): $CancellablePromise<$models.SparkplugHistory> {
     return $Call.ByID(80987752, connectionId).then(($result: any) => {
-        return $$createType42($result);
+        return $$createType48($result);
     });
 }
 
@@ -537,19 +600,67 @@ export function GetSparkplugSuspendedOrd(connectionId: number): $CancellableProm
  */
 export function GetSysMessageHistory(connId: number): $CancellablePromise<mqtt$0.MqttMessage[]> {
     return $Call.ByID(2117163184, connId).then(($result: any) => {
-        return $$createType29($result);
+        return $$createType34($result);
     });
 }
 
 export function GetSysMetricMappingsByConnectionId(connId: number): $CancellablePromise<models$0.SysMetricMapping[]> {
     return $Call.ByID(1443899974, connId).then(($result: any) => {
-        return $$createType43($result);
+        return $$createType49($result);
+    });
+}
+
+/**
+ * ImportProtoDir copies every .proto file found under sourceDir (recursively,
+ * preserving relative paths) into the connection's internal proto-imports
+ * directory, compiles it, and swaps the result into the live protoState.
+ * sourceDir is persisted onto Connection.ProtoRegDir for display and as the
+ * source ReimportProto re-reads from; it is not itself compiled from again.
+ * Symlinks and other non-regular files are skipped, never followed. A
+ * compile failure changes nothing (see importProtoFiles).
+ */
+export function ImportProtoDir(connId: number, sourceDir: string): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(1195387964, connId, sourceDir).then(($result: any) => {
+        return $$createType10($result);
+    });
+}
+
+/**
+ * ImportProtoFiles writes an in-memory set of uploaded .proto files into the
+ * connection's internal proto-imports directory (the path the Docker/web
+ * build uses, where a native folder dialog is a no-op), then compiles and
+ * swaps them in the same way as ImportProtoDir. Uploads have no source
+ * folder to remember, so ProtoRegDir is cleared.
+ */
+export function ImportProtoFiles(connId: number, files: $models.ProtoUploadFile[]): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(456669288, connId, files).then(($result: any) => {
+        return $$createType10($result);
     });
 }
 
 export function LoadOpenTabs(): $CancellablePromise<models$0.Tab[]> {
     return $Call.ByID(2526018972).then(($result: any) => {
-        return $$createType45($result);
+        return $$createType51($result);
+    });
+}
+
+/**
+ * LoadProtoRegistry (re)compiles the connection's internal proto import dir
+ * and swaps the result into its live protoState, but only when it hasn't
+ * already been compiled this session (protoState.NeedsLoad, the same gate
+ * ConnectMqtt uses): the ProtoSection details form calls this on every
+ * mount, and recompiling the whole registry (and broadcasting
+ * ProtoStateChanged to every open window) on every dialog open is wasted
+ * work once a session has already loaded it successfully. ImportProtoDir,
+ * ImportProtoFiles, ReimportProto and ClearProtoImport bypass this gate
+ * entirely since they always just changed the files on disk. Compile failure is reported in the
+ * returned ProtoStateResult.LoadError rather than as a hard error, so the UI
+ * can render it; a hard error is returned only when the connection itself is
+ * unknown.
+ */
+export function LoadProtoRegistry(connId: number): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(2112703157, connId).then(($result: any) => {
+        return $$createType10($result);
     });
 }
 
@@ -559,19 +670,19 @@ export function LoadOpenTabs(): $CancellablePromise<models$0.Tab[]> {
  */
 export function MoveCollectionMessage(id: number, targetCollectionID: number): $CancellablePromise<models$0.CollectionMessage> {
     return $Call.ByID(184359020, id, targetCollectionID).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType13($result);
     });
 }
 
 export function NewConnection(): $CancellablePromise<$models.Connection | null> {
     return $Call.ByID(3098702478).then(($result: any) => {
-        return $$createType47($result);
+        return $$createType53($result);
     });
 }
 
 export function NewConnectionGroup(name: string): $CancellablePromise<models$0.ConnectionGroup> {
     return $Call.ByID(2668820385, name).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType23($result);
     });
 }
 
@@ -624,21 +735,32 @@ export function PublishSparkplugRebirth(connectionId: number, group: string, edg
     return $Call.ByID(1032928642, connectionId, group, edgeNode);
 }
 
+/**
+ * ReimportProto re-runs ImportProtoDir against the connection's last recorded
+ * import source, picking up any edits made to the files on disk since the
+ * last import.
+ */
+export function ReimportProto(connId: number): $CancellablePromise<$models.ProtoStateResult | null> {
+    return $Call.ByID(2024378258, connId).then(($result: any) => {
+        return $$createType10($result);
+    });
+}
+
 export function RenameCollection(id: number, name: string): $CancellablePromise<models$0.Collection> {
     return $Call.ByID(1111441190, id, name).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType11($result);
     });
 }
 
 export function RenameCollectionMessage(id: number, name: string): $CancellablePromise<models$0.CollectionMessage> {
     return $Call.ByID(379007077, id, name).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType13($result);
     });
 }
 
 export function RenameConnectionGroup(id: number, name: string): $CancellablePromise<models$0.ConnectionGroup> {
     return $Call.ByID(1883648829, id, name).then(($result: any) => {
-        return $$createType19($result);
+        return $$createType23($result);
     });
 }
 
@@ -656,7 +778,7 @@ export function RenameConnectionGroup(id: number, name: string): $CancellablePro
  */
 export function ReorderCollectionMessages(collectionID: number, orderedIDs: number[]): $CancellablePromise<models$0.CollectionMessage[]> {
     return $Call.ByID(1139884023, collectionID, orderedIDs).then(($result: any) => {
-        return $$createType48($result);
+        return $$createType54($result);
     });
 }
 
@@ -674,21 +796,29 @@ export function ReorderCollections(connectionID: number | null, orderedIDs: numb
     return $Call.ByID(3401681988, connectionID, orderedIDs);
 }
 
+/**
+ * ReorderProtoBindingRules sets SortOrder from orderedIds' position. Ids not
+ * owned by connId simply match zero rows and are silently ignored.
+ */
+export function ReorderProtoBindingRules(connId: number, orderedIds: number[]): $CancellablePromise<void> {
+    return $Call.ByID(164704651, connId, orderedIds);
+}
+
 export function SaveCollectionMessage(params: $models.SaveCollectionMessageParams): $CancellablePromise<models$0.CollectionMessage> {
     return $Call.ByID(1468270044, params).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType13($result);
     });
 }
 
 export function SaveFilterHistoryEntry(connectionId: number, text: string): $CancellablePromise<models$0.FilterHistory> {
     return $Call.ByID(481334387, connectionId, text).then(($result: any) => {
-        return $$createType24($result);
+        return $$createType28($result);
     });
 }
 
 export function SavePublishHistoryEntry(params: $models.SavePublishHistoryEntryParams): $CancellablePromise<models$0.PublishHistory> {
     return $Call.ByID(3794014424, params).then(($result: any) => {
-        return $$createType37($result);
+        return $$createType43($result);
     });
 }
 
@@ -797,69 +927,90 @@ export function UpdatePanelSize(panelId: string, size: number, isOpen: boolean):
     return $Call.ByID(1524249556, panelId, size, isOpen);
 }
 
+/**
+ * UpdateProtoBindingRule verifies the row exists and belongs to connId before
+ * writing (a caller can't edit another connection's rule by supplying its
+ * id), then writes the user-mutable columns explicitly with Select so a
+ * cleared value persists and created_at/connection_id are left untouched.
+ * SortOrder is deliberately excluded: reordering goes through
+ * ReorderProtoBindingRules, and a client sending back a stale sortOrder here
+ * would otherwise clobber a reorder that landed after it last fetched.
+ */
+export function UpdateProtoBindingRule(connId: number, rule: models$0.ProtoBindingRule): $CancellablePromise<models$0.ProtoBindingRule | null> {
+    return $Call.ByID(4064221480, connId, rule).then(($result: any) => {
+        return $$createType2($result);
+    });
+}
+
 export function UpdateSortState(sortId: string, sortCriteria: string, sortDirection: string): $CancellablePromise<void> {
     return $Call.ByID(2265023050, sortId, sortCriteria, sortDirection);
 }
 
 export function UpdateSubscription(connId: number, sub: models$0.Subscription): $CancellablePromise<models$0.Subscription | null> {
     return $Call.ByID(1582032348, connId, sub).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType4($result);
     });
 }
 
 export function UpdateSysMetricMapping(connId: number, mapping: models$0.SysMetricMapping): $CancellablePromise<models$0.SysMetricMapping | null> {
     return $Call.ByID(1283760572, connId, mapping).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType6($result);
     });
 }
 
 // Private type creation functions
 const $$createType0 = models$0.AppSettings.createFrom;
-const $$createType1 = models$0.Subscription.createFrom;
+const $$createType1 = models$0.ProtoBindingRule.createFrom;
 const $$createType2 = $Create.Nullable($$createType1);
-const $$createType3 = models$0.SysMetricMapping.createFrom;
+const $$createType3 = models$0.Subscription.createFrom;
 const $$createType4 = $Create.Nullable($$createType3);
-const $$createType5 = update$0.UpdateResponse.createFrom;
+const $$createType5 = models$0.SysMetricMapping.createFrom;
 const $$createType6 = $Create.Nullable($$createType5);
-const $$createType7 = models$0.Collection.createFrom;
-const $$createType8 = $models.ClearRetainedResult.createFrom;
-const $$createType9 = models$0.CollectionMessage.createFrom;
-const $$createType10 = $models.ExportedMessagesPayload.createFrom;
-const $$createType11 = $models.Connections.createFrom;
-const $$createType12 = $Create.Array($$createType1);
-const $$createType13 = $Create.Map($Create.Any, $$createType12);
-const $$createType14 = models$0.ChartWindow.createFrom;
-const $$createType15 = $Create.Array($$createType14);
-const $$createType16 = models$0.CollectionCollapsedState.createFrom;
-const $$createType17 = $Create.Array($$createType16);
-const $$createType18 = $Create.Array($$createType7);
-const $$createType19 = models$0.ConnectionGroup.createFrom;
-const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = mqtt$0.LogEntry.createFrom;
-const $$createType22 = $Create.Array($$createType21);
-const $$createType23 = $models.EnvInfo.createFrom;
-const $$createType24 = models$0.FilterHistory.createFrom;
-const $$createType25 = $Create.Array($$createType24);
-const $$createType26 = $models.MemoryLimitModel.createFrom;
-const $$createType27 = $models.MemoryStats.createFrom;
-const $$createType28 = mqtt$0.MqttMessage.createFrom;
+const $$createType7 = update$0.UpdateResponse.createFrom;
+const $$createType8 = $Create.Nullable($$createType7);
+const $$createType9 = $models.ProtoStateResult.createFrom;
+const $$createType10 = $Create.Nullable($$createType9);
+const $$createType11 = models$0.Collection.createFrom;
+const $$createType12 = $models.ClearRetainedResult.createFrom;
+const $$createType13 = models$0.CollectionMessage.createFrom;
+const $$createType14 = $models.ExportedMessagesPayload.createFrom;
+const $$createType15 = $models.Connections.createFrom;
+const $$createType16 = $Create.Array($$createType3);
+const $$createType17 = $Create.Map($Create.Any, $$createType16);
+const $$createType18 = models$0.ChartWindow.createFrom;
+const $$createType19 = $Create.Array($$createType18);
+const $$createType20 = models$0.CollectionCollapsedState.createFrom;
+const $$createType21 = $Create.Array($$createType20);
+const $$createType22 = $Create.Array($$createType11);
+const $$createType23 = models$0.ConnectionGroup.createFrom;
+const $$createType24 = $Create.Array($$createType23);
+const $$createType25 = mqtt$0.LogEntry.createFrom;
+const $$createType26 = $Create.Array($$createType25);
+const $$createType27 = $models.EnvInfo.createFrom;
+const $$createType28 = models$0.FilterHistory.createFrom;
 const $$createType29 = $Create.Array($$createType28);
-const $$createType30 = mqtt$0.MqttMessageStub.createFrom;
-const $$createType31 = $Create.Array($$createType30);
-const $$createType32 = $models.MqttStats.createFrom;
-const $$createType33 = models$0.PanelSize.createFrom;
+const $$createType30 = topicmatching$0.ProtoBindingMatch.createFrom;
+const $$createType31 = $models.MemoryLimitModel.createFrom;
+const $$createType32 = $models.MemoryStats.createFrom;
+const $$createType33 = mqtt$0.MqttMessage.createFrom;
 const $$createType34 = $Create.Array($$createType33);
-const $$createType35 = models$0.PinnedTopic.createFrom;
+const $$createType35 = mqtt$0.MqttMessageStub.createFrom;
 const $$createType36 = $Create.Array($$createType35);
-const $$createType37 = models$0.PublishHistory.createFrom;
-const $$createType38 = $Create.Array($$createType37);
-const $$createType39 = $Create.Array($Create.Any);
-const $$createType40 = models$0.SortState.createFrom;
+const $$createType37 = $models.MqttStats.createFrom;
+const $$createType38 = models$0.PanelSize.createFrom;
+const $$createType39 = $Create.Array($$createType38);
+const $$createType40 = models$0.PinnedTopic.createFrom;
 const $$createType41 = $Create.Array($$createType40);
-const $$createType42 = $models.SparkplugHistory.createFrom;
-const $$createType43 = $Create.Array($$createType3);
-const $$createType44 = models$0.Tab.createFrom;
-const $$createType45 = $Create.Array($$createType44);
-const $$createType46 = $models.Connection.createFrom;
-const $$createType47 = $Create.Nullable($$createType46);
-const $$createType48 = $Create.Array($$createType9);
+const $$createType42 = $Create.Array($$createType1);
+const $$createType43 = models$0.PublishHistory.createFrom;
+const $$createType44 = $Create.Array($$createType43);
+const $$createType45 = $Create.Array($Create.Any);
+const $$createType46 = models$0.SortState.createFrom;
+const $$createType47 = $Create.Array($$createType46);
+const $$createType48 = $models.SparkplugHistory.createFrom;
+const $$createType49 = $Create.Array($$createType5);
+const $$createType50 = models$0.Tab.createFrom;
+const $$createType51 = $Create.Array($$createType50);
+const $$createType52 = $models.Connection.createFrom;
+const $$createType53 = $Create.Nullable($$createType52);
+const $$createType54 = $Create.Array($$createType13);
