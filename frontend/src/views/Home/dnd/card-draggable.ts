@@ -61,22 +61,38 @@ export const cardDraggable: Action<HTMLElement, CardDraggableParams> = (
     event.stopPropagation();
   };
 
-  const endDrag = () => {
+  const disarmClick = () =>
+    window.removeEventListener("click", swallowClick, true);
+
+  // The browser fires a click after the pointer is released. Swallow the one
+  // that belongs to a drag so releasing on a card does not also connect it.
+  // With the button still down (Escape), keep it armed until the release; a
+  // new press disarms it in case that release never reaches the window.
+  const armClickSwallow = (untilRelease: boolean) => {
+    window.addEventListener("click", swallowClick, {
+      capture: true,
+      once: true,
+    });
+    if (!untilRelease) {
+      window.setTimeout(disarmClick, 0);
+      return;
+    }
+    const onRelease = () => {
+      window.removeEventListener("pointerdown", onRelease, true);
+      window.removeEventListener("pointerup", onRelease, true);
+      window.setTimeout(disarmClick, 0);
+    };
+    window.addEventListener("pointerup", onRelease, true);
+    window.addEventListener("pointerdown", onRelease, true);
+  };
+
+  const endDrag = (buttonStillDown = false) => {
     dragging = false;
     ghost?.remove();
     ghost = null;
     document.body.style.userSelect = "";
     window.removeEventListener("keydown", onKeyDown, true);
-    // The browser fires a click after the pointer is released. Swallow the one
-    // that belongs to a drag so releasing on a card does not also connect it.
-    window.addEventListener("click", swallowClick, {
-      capture: true,
-      once: true,
-    });
-    window.setTimeout(
-      () => window.removeEventListener("click", swallowClick, true),
-      0
-    );
+    armClickSwallow(buttonStillDown);
   };
 
   const stopListening = () => {
@@ -95,9 +111,9 @@ export const cardDraggable: Action<HTMLElement, CardDraggableParams> = (
 
   // Ends the gesture without a target; onDrop(null) lets the parent clear its
   // drag and hover state.
-  const abort = () => {
+  const abort = (buttonStillDown = false) => {
     if (dragging) {
-      endDrag();
+      endDrag(buttonStillDown);
       params.onDrop(null, dragId);
     }
     stopListening();
@@ -107,7 +123,7 @@ export const cardDraggable: Action<HTMLElement, CardDraggableParams> = (
     if (event.key !== "Escape" || !dragging) return;
     event.preventDefault();
     event.stopPropagation();
-    abort();
+    abort(true);
   };
 
   const onPointerMove = (event: PointerEvent) => {
