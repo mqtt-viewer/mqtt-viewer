@@ -16,6 +16,10 @@ on:
         description: "Publish an Intel-only diagnostic prerelease without portal registration"
         type: boolean
         default: false
+      publish_test_build:
+        description: "With test_build, publish the prerelease. Off: no tag or release, the zip is kept 7 days as a workflow artifact, which anyone signed in to GitHub can download"
+        type: boolean
+        default: true
 
 env:
   GO_VERSION: "1.25.x"
@@ -53,7 +57,29 @@ jobs:
           if [ -z "$version" ]; then
             version="v0.0.0"
           fi
+          # Reject anything that isn't a plain version tag before it reaches
+          # $GITHUB_OUTPUT or a release URL.
+          if ! [[ "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)[1-9][0-9]*)?$ ]]; then
+            echo "Not a version tag: $version" >&2
+            exit 1
+          fi
           echo "version=$version" >> $GITHUB_OUTPUT
+
+      # A real (non-test) build overwrites the release's assets and its portal
+      # record, so it must be built from exactly the commit the tag points at,
+      # not from whatever branch the dispatch ran on.
+      - name: Check the build commit is the tag's commit
+        if: ${{ !inputs.test_build }}
+        shell: bash
+        env:
+          VERSION: ${{ steps.normalise_version.outputs.version }}
+        run: |
+          git fetch --no-tags --depth=1 origin "refs/tags/$VERSION:refs/tags/$VERSION"
+          tag_commit=$(git rev-list -n1 "refs/tags/$VERSION")
+          if [ "$tag_commit" != "$(git rev-parse HEAD)" ]; then
+            echo "HEAD $(git rev-parse HEAD) is not $VERSION ($tag_commit). Dispatch from the tag." >&2
+            exit 1
+          fi
 
       - name: Check diagnostic tag and release are unused
         if: ${{ inputs.test_build }}
@@ -159,10 +185,29 @@ jobs:
           # files break the bundle's code signature seal and Gatekeeper then
           # silently refuses to launch the updated app.
           ditto -c -k --norsrc --noextattr --noqtn --keepParent "./bin/MQTT Viewer.app" ./bin/MQTTViewer.zip
-          echo "Cleaning up"
-          rm -rf "./bin/MQTT Viewer.app"
           echo "Notarizing Zip Files"
           gon -log-level=info ./build/darwin/gon.notarize.json
+          # A zip can't carry a notarisation ticket, so staple it to the app
+          # and zip again. Without the ticket, Gatekeeper has to look the app
+          # up online on first launch and refuses it offline.
+          echo "Stapling notarisation ticket"
+          xcrun stapler staple "./bin/MQTT Viewer.app"
+          xcrun stapler validate "./bin/MQTT Viewer.app"
+          rm ./bin/MQTTViewer.zip
+          ditto -c -k --norsrc --noextattr --noqtn --keepParent "./bin/MQTT Viewer.app" ./bin/MQTTViewer.zip
+          echo "Cleaning up"
+          rm -rf "./bin/MQTT Viewer.app"
+          # Check what ships: the app as extracted from the final zip.
+          if unzip -Z1 ./bin/MQTTViewer.zip | grep -E '(^|/)(\._|__MACOSX)'; then
+            echo "AppleDouble entries in the zip would break the signature after an update" >&2
+            exit 1
+          fi
+          check_dir=$(mktemp -d)
+          ditto -x -k ./bin/MQTTViewer.zip "$check_dir"
+          xcrun stapler validate "$check_dir/MQTT Viewer.app"
+          spctl -a -vvv -t exec "$check_dir/MQTT Viewer.app"
+          codesign --verify --deep --strict "$check_dir/MQTT Viewer.app"
+          rm -rf "$check_dir"
         env:
           TEST_BUILD: ${{ inputs.test_build }}
           AC_USERNAME: ${{ secrets.AC_USERNAME }}
@@ -179,8 +224,25 @@ jobs:
           mv bin/MQTTViewer.zip "bin/$FILENAME.zip"
           cd bin && shasum -a 256 "$FILENAME.zip" > "$FILENAME.zip.sha256"
 
-      - name: Publish diagnostic prerelease
+      # Signing is done; take the keychain off the runner before any further
+      # action or upload runs.
+      - name: Remove signing keychain
+        if: ${{ always() }}
+        shell: bash
+        run: security delete-keychain signing_temp.keychain || true
+
+      - name: Keep diagnostic zip as a workflow artifact
         if: ${{ inputs.test_build }}
+        uses: actions/upload-artifact@v4
+        with:
+          retention-days: 7
+          name: ${{ steps.define_filename.outputs.filename }}
+          path: |
+            bin/${{ steps.define_filename.outputs.filename }}.zip
+            bin/${{ steps.define_filename.outputs.filename }}.zip.sha256
+
+      - name: Publish diagnostic prerelease
+        if: ${{ inputs.test_build && inputs.publish_test_build }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
