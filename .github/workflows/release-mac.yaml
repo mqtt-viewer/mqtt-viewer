@@ -159,10 +159,18 @@ jobs:
           # files break the bundle's code signature seal and Gatekeeper then
           # silently refuses to launch the updated app.
           ditto -c -k --norsrc --noextattr --noqtn --keepParent "./bin/MQTT Viewer.app" ./bin/MQTTViewer.zip
-          echo "Cleaning up"
-          rm -rf "./bin/MQTT Viewer.app"
           echo "Notarizing Zip Files"
           gon -log-level=info ./build/darwin/gon.notarize.json
+          # A zip can't carry a notarisation ticket, so staple it to the app
+          # and zip again. Without the ticket, Gatekeeper has to look the app
+          # up online on first launch and refuses it offline.
+          echo "Stapling notarisation ticket"
+          xcrun stapler staple "./bin/MQTT Viewer.app"
+          xcrun stapler validate "./bin/MQTT Viewer.app"
+          rm ./bin/MQTTViewer.zip
+          ditto -c -k --norsrc --noextattr --noqtn --keepParent "./bin/MQTT Viewer.app" ./bin/MQTTViewer.zip
+          echo "Cleaning up"
+          rm -rf "./bin/MQTT Viewer.app"
         env:
           TEST_BUILD: ${{ inputs.test_build }}
           AC_USERNAME: ${{ secrets.AC_USERNAME }}
