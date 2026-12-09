@@ -16,6 +16,10 @@ on:
         description: "Publish an Intel-only diagnostic prerelease without portal registration"
         type: boolean
         default: false
+      publish_test_build:
+        description: "With test_build, publish the prerelease (off: keep the zip as a workflow artifact only)"
+        type: boolean
+        default: true
 
 env:
   GO_VERSION: "1.25.x"
@@ -171,6 +175,13 @@ jobs:
           ditto -c -k --norsrc --noextattr --noqtn --keepParent "./bin/MQTT Viewer.app" ./bin/MQTTViewer.zip
           echo "Cleaning up"
           rm -rf "./bin/MQTT Viewer.app"
+          # Check what ships: the app as extracted from the final zip.
+          check_dir=$(mktemp -d)
+          ditto -x -k ./bin/MQTTViewer.zip "$check_dir"
+          xcrun stapler validate "$check_dir/MQTT Viewer.app"
+          spctl -a -vvv -t exec "$check_dir/MQTT Viewer.app"
+          codesign --verify --deep --strict "$check_dir/MQTT Viewer.app"
+          rm -rf "$check_dir"
         env:
           TEST_BUILD: ${{ inputs.test_build }}
           AC_USERNAME: ${{ secrets.AC_USERNAME }}
@@ -187,8 +198,17 @@ jobs:
           mv bin/MQTTViewer.zip "bin/$FILENAME.zip"
           cd bin && shasum -a 256 "$FILENAME.zip" > "$FILENAME.zip.sha256"
 
-      - name: Publish diagnostic prerelease
+      - name: Keep diagnostic zip as a workflow artifact
         if: ${{ inputs.test_build }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.define_filename.outputs.filename }}
+          path: |
+            bin/${{ steps.define_filename.outputs.filename }}.zip
+            bin/${{ steps.define_filename.outputs.filename }}.zip.sha256
+
+      - name: Publish diagnostic prerelease
+        if: ${{ inputs.test_build && inputs.publish_test_build }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
