@@ -30,6 +30,7 @@
     onClearRetained: noop,
     onClearRetainedBelow: noop,
     onTogglePin: noop,
+    onPublishToTopic: noop,
   };
 </script>
 

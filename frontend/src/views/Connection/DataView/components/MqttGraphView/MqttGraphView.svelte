@@ -81,6 +81,9 @@
   export let exportTopicMessages: (topic: string) => void = () => {};
   export let onClearRetained: (topic: string) => void = () => {};
   export let onClearRetainedBelow: (prefix: string) => void = () => {};
+  /** Opens the sidebar publish view; the menu item is hidden without it. */
+  export let onPublishToTopic: ((topic: string) => void) | undefined =
+    undefined;
   /** shared filter text store from the List view, so filter survives the
    *  List<->Graph toggle. Absent in storybook/dev: falls back to local state. */
   export let searchStore: SearchStore | undefined = undefined;
@@ -1157,6 +1160,7 @@
             onExport={exportTopicMessages}
             {onClearRetained}
             {onClearRetainedBelow}
+            {onPublishToTopic}
             isPinned={$pinnedTopicsStore.set.has(menuTopic)}
             onTogglePin={(t) => pinnedTopicsStore.toggle(t)}
           />

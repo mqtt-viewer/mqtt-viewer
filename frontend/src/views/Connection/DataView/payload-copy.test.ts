@@ -4,6 +4,7 @@ import {
   findTopicNode,
   findTopicPayload,
   formatPayloadForCopy,
+  getPublishPrefill,
 } from "./payload-copy";
 import type { MqttData } from "./components/MqttDataPanel/stores/mqtt-data";
 
@@ -142,5 +143,36 @@ describe("formatPayloadForCopy", () => {
     // JSON.parse("42") succeeds, and pretty-printing it is a no-op, so this
     // documents that the round trip is harmless rather than lossy.
     expect(formatPayloadForCopy("42")).toBe("42");
+  });
+});
+
+describe("getPublishPrefill", () => {
+  it("starts from the latest payload, pretty-printing JSON", () => {
+    const prefill = getPublishPrefill(data, "home/a");
+    expect(JSON.parse(prefill.payload)).toEqual({ v: 1 });
+    expect(prefill.payload).toBe(formatPayloadForCopy('{"v":1}'));
+  });
+
+  it("keeps a non-JSON payload as it is", () => {
+    expect(getPublishPrefill(data, "home/b").payload).toBe("plain text");
+  });
+
+  it("carries over the retained flag", () => {
+    expect(getPublishPrefill(data, "home/a").retain).toBe(true);
+    expect(getPublishPrefill(data, "home/b").retain).toBe(false);
+  });
+
+  it("starts empty and not retained for a branch node", () => {
+    expect(getPublishPrefill(data, "home")).toEqual({
+      payload: "",
+      retain: false,
+    });
+  });
+
+  it("starts empty for a topic that is not in the tree", () => {
+    expect(getPublishPrefill(data, "home/missing")).toEqual({
+      payload: "",
+      retain: false,
+    });
   });
 });

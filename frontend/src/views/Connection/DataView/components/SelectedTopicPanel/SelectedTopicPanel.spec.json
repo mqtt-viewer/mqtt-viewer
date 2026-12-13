@@ -124,6 +124,13 @@
       "required": false,
       "default": null,
       "description": "Passed to PayloadTab for the Sparkplug banner's Request rebirth action."
+    },
+    {
+      "name": "onPublishToTopic",
+      "type": "function",
+      "required": false,
+      "default": "undefined",
+      "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
     }
   ],
   "tokens": [

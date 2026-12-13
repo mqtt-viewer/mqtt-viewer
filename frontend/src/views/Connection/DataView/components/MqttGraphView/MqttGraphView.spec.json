@@ -80,6 +80,13 @@
       "type": "object",
       "required": false,
       "description": "Shared filter text store from the List view, so filter survives the List/Graph toggle. Absent in storybook/dev: falls back to local state."
+    },
+    {
+      "name": "onPublishToTopic",
+      "type": "function",
+      "required": false,
+      "default": "undefined",
+      "description": "Opens the sidebar publish view for a topic from its context menu. The menu item is hidden without it."
     }
   ],
   "tokens": [

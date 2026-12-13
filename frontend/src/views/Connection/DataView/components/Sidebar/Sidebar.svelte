@@ -71,6 +71,33 @@
     page = "publish";
   };
 
+  /**
+   * Opens the publish view on a fresh draft addressed to one topic, starting
+   * from that topic's latest payload. Raised from a topic's context menu
+   * ("Publish to topic…"), so a value can be tweaked and sent straight back
+   * with the full editor: codecs, headers, history and collections included.
+   *
+   * Replaces whatever the editor held: the menu names a topic, and a draft
+   * for a different topic under it would be the more surprising outcome.
+   */
+  export const openForTopic = (
+    topic: string,
+    prefill: { payload: string; retain: boolean }
+  ) => {
+    publishStore.setSource(null);
+    publishStore.setPartial({
+      topic,
+      payload: prefill.payload,
+      retain: prefill.retain,
+      qos: 0,
+      // setPartial only refreshes the editor for a non-empty payload; an
+      // empty one (a branch node) must still clear the blank draft's text.
+      forceEditorTextSetIncrement: $publishStore.forceEditorTextSetIncrement + 1,
+    });
+    open();
+    page = "publish";
+  };
+
   const backToLibrary = () => {
     page = "library";
   };
