@@ -119,6 +119,12 @@ func (a *App) Startup(ctx context.Context, options *StartupOptions) {
 	// (SQLite/GORM, event marshalling, runtime slack) is enforced immediately.
 	a.recomputeMemoryLimit()
 
+	// Opt-in connect-on-start (MQTT_VIEWER_AUTO_CONNECT). Off by default: the
+	// desktop app connects when the user asks, and the server build waits for
+	// a browser to call ConnectMqtt. With the env var set, every saved
+	// connection is connected here instead, so recording starts without a UI.
+	a.connectSavedConnections()
+
 	// Count this launch so one-time nudges (e.g. the GitHub star prompt) only
 	// fire once the app has clearly been used, never on a first-run install.
 	// Skipped in test mode to keep seeded-settings fixtures deterministic.
