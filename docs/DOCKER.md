@@ -156,7 +156,7 @@ Caddy, which is the point.
 | `MQTT_VIEWER_DATA_DIR` | `/data` | Where the SQLite database and Sparkplug proto files live. Leave it alone in Docker, see below. |
 | `MQTT_VIEWER_DISABLE_UPDATE_CHECK` | unset | Set to `1` and the app never contacts the portal. See [Update checks](#update-checks). |
 | `MQTT_VIEWER_INSTALL_TYPE` | `docker` | How this deployment updates, which decides the instructions the app shows. The image sets `docker`; set `home-assistant` if you package it as an add-on. |
-
+| `MQTT_VIEWER_AUTO_CONNECT` | unset | Set to `1` to connect every saved broker at startup without opening the UI first. See [Connect on start](#connect-on-start). |
 Do not change `MQTT_VIEWER_DATA_DIR` in the container. The machine id that
 saved broker passwords are encrypted with lives at `/data/machine-id`, and
 the image's `/etc/machine-id` symlink is baked in at that path. Point the
@@ -174,6 +174,38 @@ uid 1000: `chown -R 1000:1000 ./mqtt-viewer-data`.
 
 `GET /health` returns `{"status":"ok"}` and is wired up as the image's
 healthcheck.
+
+## Connect on start
+
+Nothing connects to a broker until a browser asks it to. The app loads your
+saved connections at startup, but it only connects when you click one in the
+UI. That is what you want on desktop, where you are sitting in front of it.
+In a container it means a restart (a backup, a host reboot, an image update)
+leaves every broker disconnected, and the recording you turned on stores
+nothing until somebody opens the UI. For a few seconds that is invisible;
+for an overnight backup it is the whole night.
+
+Set `MQTT_VIEWER_AUTO_CONNECT=1` and the app connects every saved connection
+by itself at startup instead, so recording resumes without a browser:
+
+```yaml
+services:
+  mqtt-viewer:
+    image: ghcr.io/mqtt-viewer/mqtt-viewer:latest
+    environment:
+      - MQTT_VIEWER_AUTO_CONNECT=1
+```
+
+Off by default, and `0`, `false`, `no` or `off` all leave it off. A broker
+that is not up yet (the rest of your stack is still starting, or the backup is
+restarting Mosquitto) gets a few more tries over roughly a minute before the
+app gives up and leaves that connection to the UI. If you see it connect,
+disconnect, and connect again on every restart, your broker is slower than
+that; nothing is lost, the UI still connects as before.
+
+This only decides who starts the connection. The connect itself is the same
+as clicking it, so the subscription, the memory budget and disk recording all
+behave the same way.
 
 ## TLS certificates for broker connections
 
